@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, StyleSheet, StatusBar, Alert } from 'react-native';
+import { View, StyleSheet, StatusBar, Alert, BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import AnimatedSplashScreen from './src/components/AnimatedSplashScreen';
@@ -70,7 +70,6 @@ function MainApp() {
 
   // Rekomendasi kontekstual: preferensi user + waktu + lokasi + rating + cuaca
   const [preferences, setPreferences] = useState(DEFAULT_PREFERENCES);
-  const [preferencesReturn, setPreferencesReturn] = useState(null);
   const [preferencesKey, setPreferencesKey] = useState(0);
   const recommendationContext = useRecommendationContext();
   const recommendations = useRecommendations(displayPois, preferences, gps.sample, recommendationContext);
@@ -98,6 +97,9 @@ function MainApp() {
 
   // Sub-screens state: null | 'PoiDetail' | 'Navigation' | 'TripSummary' | 'TripSetting' | 'Bookmark'
   const [subScreen, setSubScreen] = useState(null);
+  // Screens opened on top of the current one, newest last, so "back" (in-app arrow or the
+  // Android back button) returns to where the user came from, including which POI was open.
+  const [history, setHistory] = useState([]);
   const [selectedPoi, setSelectedPoi] = useState(null);
   const [selectedTrip, setSelectedTrip] = useState(null);
 
@@ -304,6 +306,47 @@ function MainApp() {
     }
   };
 
+  // Open a screen on top of the current one and remember where we came from.
+  /** @param {string} next @param {{poi?: any, tab?: string}} [options] */
+  const openSubScreen = (next, { poi, tab } = {}) => {
+    setHistory((prev) => [...prev, { subScreen, activeTab, selectedPoi }].slice(-20));
+    if (poi !== undefined) setSelectedPoi(poi);
+    if (tab) setActiveTab(tab);
+    setSubScreen(next);
+  };
+
+  // Shared by every in-app back arrow and the Android back button. Returns false only when
+  // there is nothing left to go back to (Home tab root), so Android may then leave the app.
+  const handleBack = () => {
+    if (!currentUser) return false;
+    if (subScreen === 'Navigation') setActiveTripChain(null);
+    if (subScreen === 'TripSetting') setEditingTrip(null);
+    if (history.length > 0) {
+      const previous = history[history.length - 1];
+      setHistory(history.slice(0, -1));
+      setSubScreen(previous.subScreen);
+      setActiveTab(previous.activeTab);
+      setSelectedPoi(previous.selectedPoi);
+      return true;
+    }
+    if (subScreen !== null) {
+      setSubScreen(null);
+      return true;
+    }
+    if (activeTab !== 'Home') {
+      setActiveTab('Home');
+      return true;
+    }
+    return false;
+  };
+
+  // Re-registered every render so it always sees the current screen. Open modals handle the
+  // back button themselves (onRequestClose) before this listener is reached.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', handleBack);
+    return () => subscription.remove();
+  });
+
   const handleOpenDetail = (poi) => {
     const byId = displayPois.find((item) => item.id === poi?.id);
     const byName = displayPois.filter(
@@ -319,30 +362,26 @@ function MainApp() {
       );
       return;
     }
-    setSelectedPoi(selected);
-    setSubScreen('PoiDetail');
+    openSubScreen('PoiDetail', { poi: selected });
   };
 
   // Navigasi tunggal ke 1 POI
   const handleOpenDirections = (poi) => {
     setActiveTripChain(null);
-    setSelectedPoi(poi);
-    setActiveTab('Explore');
-    setSubScreen('Navigation');
+    openSubScreen('Navigation', { poi, tab: 'Explore' });
   };
 
   const handleOpenBookmarks = () => {
-    setSubScreen('Bookmark');
+    openSubScreen('Bookmark');
   };
 
   const handleOpenRecommendations = () => {
-    setSubScreen('Recommendations');
+    openSubScreen('Recommendations');
   };
 
   const handleOpenPreferences = () => {
-    setPreferencesReturn(subScreen);
     setPreferencesKey((key) => key + 1);
-    setSubScreen('Preferences');
+    openSubScreen('Preferences');
   };
 
   const handleSavePreferences = async (draft) => {
@@ -356,7 +395,7 @@ function MainApp() {
         `Belum tersimpan ke server: ${err?.message || 'koneksi gagal'}. Pengaturan berlaku sampai kamu keluar.`
       );
     }
-    setSubScreen(preferencesReturn);
+    handleBack();
   };
 
   const handleLogin = (user) => {
@@ -368,6 +407,8 @@ function MainApp() {
     logoutUser();
     setPreferences(DEFAULT_PREFERENCES);
     setVisitedPois([]);
+    setHistory([]);
+    setSubScreen(null);
     setCurrentUser(null);
   };
 
@@ -378,19 +419,17 @@ function MainApp() {
     }
     setSelectedTrip(trip);
     setActiveTripChain(trip.stops);
-    setSelectedPoi(trip.stops[0]);
-    setActiveTab('Explore');
-    setSubScreen('Navigation');
+    openSubScreen('Navigation', { poi: trip.stops[0], tab: 'Explore' });
   };
 
   const handleEditTrip = (trip) => {
     setEditingTrip(trip);
-    setSubScreen('TripSetting');
+    openSubScreen('TripSetting');
   };
 
   const handleCreateTrip = () => {
     setEditingTrip(null);
-    setSubScreen('TripSetting');
+    openSubScreen('TripSetting');
   };
 
   const handleSaveTripPlan = async (savedPlan) => {
@@ -404,8 +443,7 @@ function MainApp() {
         }
         return [persistedPlan, ...prev];
       });
-      setEditingTrip(null);
-      setSubScreen(null);
+      handleBack();
     } catch (err) {
       Alert.alert(
         'Gagal Menyimpan Trip',
@@ -445,6 +483,7 @@ function MainApp() {
   const handleSelectTab = (tab) => {
     setActiveTripChain(null);
     setEditingTrip(null);
+    setHistory([]);
     setSubScreen(null);
     setActiveTab(tab);
   };
@@ -468,7 +507,7 @@ function MainApp() {
           onMarkVisited={handleMarkVisited}
           onToggleSave={handleToggleSavePoi}
           onAddToItinerary={handleAddToItinerary}
-          onBack={() => setSubScreen(null)}
+          onBack={handleBack}
           onOpenDirections={handleOpenDirections}
           currentUser={currentUser}
           onRatingChange={handleRatingChange}
@@ -480,7 +519,7 @@ function MainApp() {
       return (
         <BookmarkScreen
           bookmarkedPois={bookmarkedPois}
-          onBack={() => setSubScreen(null)}
+          onBack={handleBack}
           onOpenDetail={handleOpenDetail}
           onOpenDirections={handleOpenDirections}
           onRemoveBookmark={handleRemoveBookmark}
@@ -496,10 +535,7 @@ function MainApp() {
           pois={displayPois}
           existingCount={tripPlans.length}
           onSavePlan={handleSaveTripPlan}
-          onBack={() => {
-            setEditingTrip(null);
-            setSubScreen(null);
-          }}
+          onBack={handleBack}
         />
       );
     }
@@ -517,10 +553,7 @@ function MainApp() {
           tripStops={activeTripChain}
           existingTripCount={tripPlans.length}
           onSaveAsTrip={handleSaveNavigationAsTrip}
-          onBack={() => {
-            setActiveTripChain(null);
-            setSubScreen(null);
-          }}
+          onBack={handleBack}
         />
       );
     }
@@ -532,7 +565,7 @@ function MainApp() {
           preferences={preferences}
           weatherStatus={recommendationContext.weatherStatus}
           onRefreshWeather={recommendationContext.refreshWeather}
-          onBack={() => setSubScreen(null)}
+          onBack={handleBack}
           onOpenDetail={handleOpenDetail}
           onOpenPreferences={handleOpenPreferences}
         />
@@ -547,7 +580,7 @@ function MainApp() {
           pois={displayPois}
           userCoord={gps.sample}
           context={recommendationContext}
-          onBack={() => setSubScreen(preferencesReturn)}
+          onBack={handleBack}
           onSave={handleSavePreferences}
         />
       );
@@ -557,7 +590,7 @@ function MainApp() {
       return (
         <TripRouteSummaryScreen
           trip={selectedTrip}
-          onBack={() => setSubScreen(null)}
+          onBack={handleBack}
         />
       );
     }
@@ -566,7 +599,7 @@ function MainApp() {
       return (
         <VisitHistoryScreen
           visitedPois={visitedPois}
-          onBack={() => setSubScreen(null)}
+          onBack={handleBack}
           onOpenDetail={handleOpenDetail}
           onOpenDirections={handleOpenDirections}
           onAddToItinerary={handleAddToItinerary}
@@ -579,7 +612,7 @@ function MainApp() {
         <UserReviewsScreen
           user={currentUser}
           allPois={pois}
-          onBack={() => setSubScreen(null)}
+          onBack={handleBack}
           onOpenDetail={handleOpenDetail}
         />
       );
@@ -596,11 +629,8 @@ function MainApp() {
             onOpenDetail={handleOpenDetail}
             onOpenDirections={handleOpenDirections}
             onOpenBookmarks={handleOpenBookmarks}
-            onOpenVisitHistory={() => setSubScreen('VisitHistory')}
-            onOpenAccount={() => {
-              setSubScreen(null);
-              setActiveTab('Account');
-            }}
+            onOpenVisitHistory={() => openSubScreen('VisitHistory')}
+            onOpenAccount={() => handleSelectTab('Account')}
             onToggleSave={handleToggleSavePoi}
             onAddToItinerary={handleAddToItinerary}
             onUseTrip={handleUseTrip}
@@ -650,8 +680,8 @@ function MainApp() {
             visitedPois={visitedPois}
             onLogout={handleLogout}
             onOpenPreferences={handleOpenPreferences}
-            onOpenVisitHistory={() => setSubScreen('VisitHistory')}
-            onOpenUserReviews={() => setSubScreen('UserReviews')}
+            onOpenVisitHistory={() => openSubScreen('VisitHistory')}
+            onOpenUserReviews={() => openSubScreen('UserReviews')}
             onUpdateUser={(updatedFields) =>
               setCurrentUser((prev) => (prev ? { ...prev, ...updatedFields } : prev))
             }

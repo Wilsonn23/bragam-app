@@ -32,6 +32,7 @@ import {
   BRAGA_GRAY_MAP_STYLE,
 } from '../constants/bragaMapData';
 import { distanceMeters } from '../location/distance';
+import { ensureLocationPermission } from '../hooks/useForegroundLocation';
 import { API_BASE_URL } from '../config/api';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
@@ -274,9 +275,9 @@ export default function ExploreScreen({
     let isMounted = true;
     (async () => {
       try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
+        // Shared check: requesting on every visit opened Android's permission activity each time.
+        const granted = await ensureLocationPermission();
         if (!isMounted) return;
-        const granted = status === 'granted';
         setHasLocationPermission(granted);
         if (!granted) return;
 

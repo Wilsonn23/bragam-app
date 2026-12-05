@@ -603,7 +603,8 @@ export default function AccountScreen({
         onRequestClose={() => !isSavingName && setEditNameModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          // Android too: a modal is not resized for the keyboard, which otherwise hides Simpan.
+          behavior="padding"
           style={styles.modalBackdrop}
         >
           <TouchableOpacity
@@ -673,7 +674,8 @@ export default function AccountScreen({
         onRequestClose={() => !isSavingPassword && setPasswordModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          // Android too: a modal is not resized for the keyboard, which otherwise hides Simpan.
+          behavior="padding"
           style={styles.modalBackdrop}
         >
           <TouchableOpacity
