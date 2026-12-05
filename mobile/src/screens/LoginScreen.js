@@ -5,12 +5,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, RADIUS } from '../components/theme';
 import { loginUser, registerUser } from '../poi/api';
 
@@ -54,120 +55,139 @@ export default function LoginScreen({ onLogin }) {
   return (
     <SafeAreaView style={styles.root}>
       <KeyboardAvoidingView
-        style={styles.container}
+        style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.brandRow}>
-          <Image
-            source={require('../../assets/splash/bragam_logo.png')}
-            style={styles.brandLogo}
-            resizeMode="contain"
-          />
-          <Text style={styles.brandText}>BRAGAm</Text>
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.scrollContainer}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.brandRow}>
+            <Image
+              source={require('../../assets/splash/bragam_logo.png')}
+              style={styles.brandLogo}
+              resizeMode="contain"
+            />
+            <Text style={styles.brandText}>BRAGAm</Text>
+          </View>
 
-        <Text style={styles.title}>
-          {isRegisterMode ? 'Buat akun BRAGAm' : 'Selamat datang kembali'}
-        </Text>
-        <Text style={styles.subtitle}>
-          {isRegisterMode
-            ? 'Daftar untuk mulai mengeksplorasi Braga.'
-            : 'Masuk untuk melanjutkan eksplorasi Braga.'}
-        </Text>
+          <Text style={styles.title}>
+            {isRegisterMode ? 'Buat akun BRAGAm' : 'Selamat datang kembali'}
+          </Text>
+          <Text style={styles.subtitle}>
+            {isRegisterMode
+              ? 'Daftar untuk mulai mengeksplorasi Braga.'
+              : 'Masuk untuk melanjutkan eksplorasi Braga.'}
+          </Text>
 
-        <View style={styles.form}>
-          {isRegisterMode ? (
-            <>
-              <Text style={styles.label}>Nama</Text>
-              <TextInput
-                autoCapitalize="words"
-                placeholder="Nama lengkap"
-                placeholderTextColor={COLORS.textMuted}
-                style={styles.input}
-                value={name}
-                onChangeText={setName}
-              />
-            </>
-          ) : null}
+          <View style={styles.form}>
+            {isRegisterMode ? (
+              <>
+                <Text style={styles.label}>Nama</Text>
+                <TextInput
+                  autoCapitalize="words"
+                  autoComplete="off"
+                  autoCorrect={false}
+                  importantForAutofill="no"
+                  placeholder="Nama lengkap"
+                  placeholderTextColor={COLORS.textMuted}
+                  style={styles.input}
+                  textContentType="none"
+                  value={name}
+                  onChangeText={setName}
+                />
+              </>
+            ) : null}
 
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            placeholder="nama@email.com"
-            placeholderTextColor={COLORS.textMuted}
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-          />
+            <Text style={styles.label}>Email</Text>
+            <TextInput
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect={false}
+              importantForAutofill="no"
+              keyboardType="email-address"
+              placeholder="nama@email.com"
+              placeholderTextColor={COLORS.textMuted}
+              style={styles.input}
+              textContentType="none"
+              value={email}
+              onChangeText={setEmail}
+            />
 
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            autoCapitalize="none"
-            autoComplete="password"
-            placeholder="Masukkan password"
-            placeholderTextColor={COLORS.textMuted}
-            secureTextEntry
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-            onSubmitEditing={handleSubmit}
-          />
+            <Text style={styles.label}>Password</Text>
+            <TextInput
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect={false}
+              importantForAutofill="no"
+              placeholder="Masukkan password"
+              placeholderTextColor={COLORS.textMuted}
+              secureTextEntry
+              style={styles.input}
+              textContentType="none"
+              value={password}
+              onChangeText={setPassword}
+              onSubmitEditing={handleSubmit}
+            />
 
-          {isRegisterMode ? (
-            <>
-              <Text style={styles.label}>Konfirmasi Password</Text>
-              <TextInput
-                autoCapitalize="none"
-                autoComplete="password"
-                placeholder="Ulangi password"
-                placeholderTextColor={COLORS.textMuted}
-                secureTextEntry
-                style={styles.input}
-                value={confirmPassword}
-                onChangeText={setConfirmPassword}
-                onSubmitEditing={handleSubmit}
-              />
-            </>
-          ) : null}
+            {isRegisterMode ? (
+              <>
+                <Text style={styles.label}>Konfirmasi Password</Text>
+                <TextInput
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  autoCorrect={false}
+                  importantForAutofill="no"
+                  placeholder="Ulangi password"
+                  placeholderTextColor={COLORS.textMuted}
+                  secureTextEntry
+                  style={styles.input}
+                  textContentType="none"
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  onSubmitEditing={handleSubmit}
+                />
+              </>
+            ) : null}
 
-          {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+            {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
 
-          <Pressable
-            accessibilityRole="button"
-            disabled={isSubmitting}
-            onPress={handleSubmit}
-            style={({ pressed }) => [
-              styles.loginButton,
-              pressed && styles.loginButtonPressed,
-              isSubmitting && styles.loginButtonDisabled,
-            ]}
-          >
-            {isSubmitting ? (
-              <ActivityIndicator color={COLORS.white} />
-            ) : (
-              <Text style={styles.loginButtonText}>
-                {isRegisterMode ? 'Daftar' : 'Masuk'}
+            <Pressable
+              accessibilityRole="button"
+              disabled={isSubmitting}
+              onPress={handleSubmit}
+              style={({ pressed }) => [
+                styles.loginButton,
+                pressed && styles.loginButtonPressed,
+                isSubmitting && styles.loginButtonDisabled,
+              ]}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator color={COLORS.white} />
+              ) : (
+                <Text style={styles.loginButtonText}>
+                  {isRegisterMode ? 'Daftar' : 'Masuk'}
+                </Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              disabled={isSubmitting}
+              onPress={() => {
+                setIsRegisterMode((current) => !current);
+                setErrorMessage('');
+              }}
+              style={styles.switchButton}
+            >
+              <Text style={styles.switchText}>
+                {isRegisterMode
+                  ? 'Sudah punya akun? Masuk'
+                  : 'Belum punya akun? Daftar'}
               </Text>
-            )}
-          </Pressable>
-
-          <Pressable
-            disabled={isSubmitting}
-            onPress={() => {
-              setIsRegisterMode((current) => !current);
-              setErrorMessage('');
-            }}
-            style={styles.switchButton}
-          >
-            <Text style={styles.switchText}>
-              {isRegisterMode
-                ? 'Sudah punya akun? Masuk'
-                : 'Belum punya akun? Daftar'}
-            </Text>
-          </Pressable>
-        </View>
+            </Pressable>
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -178,10 +198,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.softLilacBg,
   },
-  container: {
+  flex: {
     flex: 1,
+  },
+  scrollContainer: {
+    flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
+    paddingVertical: 32,
   },
   brandRow: {
     flexDirection: 'row',

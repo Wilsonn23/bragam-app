@@ -31,13 +31,13 @@ import {
   BRAGA_ZONE_POLYGON,
   BRAGA_GRAY_MAP_STYLE,
 } from '../constants/bragaMapData';
-import { useAppActive, useForegroundLocation } from '../hooks/useForegroundLocation';
 import { distanceMeters } from '../location/distance';
 import { API_BASE_URL } from '../config/api';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const COLLAPSED_HEIGHT = 275;
 const EXPANDED_HEIGHT = SCREEN_HEIGHT * 0.78;
+const MIN_LOCATION_UPDATE_METERS = 5;
 
 const TIME_OPTIONS = [
   { label: 'All Time', value: 'Semua' },
@@ -246,47 +246,46 @@ export default function ExploreScreen({
       : 44;
 
   const mapRef = useRef(null);
+  const lastCoordRef = useRef(null);
   const [activeSegment, setActiveSegment] = useState('nearby'); // 'nearby' | 'recommendation'
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hasLocationPermission, setHasLocationPermission] = useState(false);
+  const [resolvedUserCoord, setResolvedUserCoord] = useState(null);
 
-  // State koordinat GPS dari MapView / expo-location sebagai cadangan cepat
-  const [mapUserCoord, setMapUserCoord] = useState(null);
+  const updateUserCoordSafely = (latitude, longitude) => {
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+    const nextCoord = { latitude, longitude };
+    const prevCoord = lastCoordRef.current;
 
-  // Baca GPS perangkat melalui hook foreground
-  const isAppActive = useAppActive();
-  const locationState = useForegroundLocation(isAppActive);
-  const hookCoords =
-    locationState?.sample ||
-    locationState?.location?.coords ||
-    locationState?.coords ||
-    locationState?.location ||
-    locationState;
+    if (prevCoord) {
+      const movedMeters = distanceMeters(prevCoord, nextCoord);
+      if (Number.isFinite(movedMeters) && movedMeters < MIN_LOCATION_UPDATE_METERS) {
+        return;
+      }
+    }
 
-  // Ambil posisi terakhir / posisi cepat saat layar dibuka agar tidak menunggu lama
+    lastCoordRef.current = nextCoord;
+    setResolvedUserCoord(nextCoord);
+  };
+
+  // Minta izin lokasi sekali & baca posisi cache terakhir (tanpa polling getCurrentPositionAsync)
   useEffect(() => {
     let isMounted = true;
     (async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted' || !isMounted) return;
+        if (!isMounted) return;
+        const granted = status === 'granted';
+        setHasLocationPermission(granted);
+        if (!granted) return;
 
         const lastKnown = await Location.getLastKnownPositionAsync();
         if (lastKnown?.coords && isMounted) {
-          setMapUserCoord({
-            latitude: lastKnown.coords.latitude,
-            longitude: lastKnown.coords.longitude,
-          });
-        }
-
-        const current = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        if (current?.coords && isMounted) {
-          setMapUserCoord({
-            latitude: current.coords.latitude,
-            longitude: current.coords.longitude,
-          });
+          updateUserCoordSafely(
+            lastKnown.coords.latitude,
+            lastKnown.coords.longitude
+          );
         }
       } catch (_) {}
     })();
@@ -295,23 +294,6 @@ export default function ExploreScreen({
       isMounted = false;
     };
   }, []);
-
-  // Gabungkan sumber koordinat terbaik (hook -> MapView -> expo-location)
-  const resolvedUserCoord = useMemo(() => {
-    const hLat = Number(hookCoords?.latitude);
-    const hLng = Number(hookCoords?.longitude);
-    if (Number.isFinite(hLat) && Number.isFinite(hLng)) {
-      return { latitude: hLat, longitude: hLng };
-    }
-    if (
-      mapUserCoord &&
-      Number.isFinite(mapUserCoord.latitude) &&
-      Number.isFinite(mapUserCoord.longitude)
-    ) {
-      return mapUserCoord;
-    }
-    return null;
-  }, [hookCoords?.latitude, hookCoords?.longitude, mapUserCoord]);
 
   const isOutsideBragaZone = useMemo(() => {
     if (!resolvedUserCoord) return false;
@@ -523,20 +505,13 @@ export default function ExploreScreen({
           initialRegion={BRAGA_REGION}
           customMapStyle={Platform.OS === 'android' ? BRAGA_GRAY_MAP_STYLE : undefined}
           userInterfaceStyle="light"
-          showsUserLocation={true}
+          showsUserLocation={hasLocationPermission}
           showsMyLocationButton={false}
           showsCompass={false}
           onUserLocationChange={(event) => {
             const coord = event?.nativeEvent?.coordinate;
-            if (
-              coord &&
-              Number.isFinite(coord.latitude) &&
-              Number.isFinite(coord.longitude)
-            ) {
-              setMapUserCoord({
-                latitude: coord.latitude,
-                longitude: coord.longitude,
-              });
+            if (coord) {
+              updateUserCoordSafely(coord.latitude, coord.longitude);
             }
           }}
         >
