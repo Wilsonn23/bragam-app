@@ -172,6 +172,14 @@ export default function HomeScreen({
     <View style={styles.root}>
       {/* Top Purple Header */}
       <View style={styles.headerArea}>
+        {/* Dekorasi Waysign di sisi kanan bawah tombol & di belakang sheet */}
+        <Image
+          source={require('../../assets/splash/waysign.png')}
+          style={[styles.waysignDecor, { top: topInset + 38 }]}
+          resizeMode="contain"
+          pointerEvents="none"
+        />
+
         <View style={[styles.headerContent, { paddingTop: topInset + 14 }]}>
           <View style={{ flex: 1, paddingRight: 12 }}>
             <Text style={styles.greetingTitle} numberOfLines={1}>
@@ -513,14 +521,22 @@ const styles = StyleSheet.create({
   },
   headerArea: {
     backgroundColor: COLORS.primaryPurple,
+    position: 'relative',
+  },
+  waysignDecor: {
+    position: 'absolute',
+    right: 10,
+    width: 180,
+    height: 200,
+    zIndex: 0,
   },
   headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     paddingHorizontal: 22,
-    paddingBottom: 24,
-    backgroundColor: COLORS.primaryPurple,
+    paddingBottom: 48,
+    zIndex: 2,
   },
   greetingTitle: {
     fontSize: 28,
@@ -569,6 +585,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.sheet,
     borderTopRightRadius: RADIUS.sheet,
     overflow: 'hidden',
+    zIndex: 3,
   },
   scrollContent: {
     paddingHorizontal: SHEET_HORIZONTAL_PADDING,

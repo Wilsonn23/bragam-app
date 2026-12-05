@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, StyleSheet, StatusBar, Alert } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as SplashScreen from 'expo-splash-screen';
+import AnimatedSplashScreen from './src/components/AnimatedSplashScreen';
 import BottomNavBar from './src/components/BottomNavBar';
 import PoiTriggerModal from './src/components/PoiTriggerModal';
 import AddToTripModal from './src/components/AddToTripModal';
@@ -39,9 +41,17 @@ import {
 import { applyRatingOverrides } from './src/poi/ratings';
 import { setUnauthorizedHandler } from './src/services/session';
 
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
 function MainApp() {
+  const [showSplash, setShowSplash] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
   const { pois, loading, error } = usePois();
+
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
   // Fresh ratings fetched on the detail Review tab. Applied only to what screens display;
   // the geofence keeps the original `pois` so its visit/cooldown state is never reset.
   const [ratingOverrides, setRatingOverrides] = useState({});
@@ -708,6 +718,10 @@ function MainApp() {
     subScreen !== 'PoiDetail' && subScreen !== 'TripSetting' && subScreen !== 'Preferences';
   const isLightStatusBar =
     subScreen === null && (activeTab === 'Home' || activeTab === 'Account');
+
+  if (showSplash) {
+    return <AnimatedSplashScreen onFinish={() => setShowSplash(false)} />;
+  }
 
   if (!currentUser) {
     return <LoginScreen onLogin={handleLogin} />;
