@@ -15,7 +15,7 @@ router.post('/login', async (req, res, next) => {
 
   try {
     const { rows } = await req.db.query(`
-      SELECT id, email, name, password_hash, created_at, updated_at
+      SELECT id, email, name, avatar_url, password_hash, created_at, updated_at
       FROM public.users
       WHERE email = $1
       LIMIT 1
