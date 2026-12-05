@@ -1,16 +1,65 @@
-// Opaque login sessions kept in backend memory (no secret to configure).
-// Tokens last 12 hours, can be revoked via POST /api/auth/logout, and are lost when the
-// server restarts (users then simply log in again).
 const crypto = require('node:crypto');
-const sessions = new Map();
-const TTL = 12 * 60 * 60 * 1000;
+
+const TTL = 12 * 60 * 60 * 1000; // 12 jam
+const revokedTokens = new Set();
+
+function getSigningSecret() {
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.DATABASE_URL ||
+    'bragam-local-dev-session-secret'
+  );
+}
+
+function signPayload(encodedPayload) {
+  return crypto
+    .createHmac('sha256', getSigningSecret())
+    .update(encodedPayload)
+    .digest('base64url');
+}
 
 function createSession(userId) {
-  const now = Date.now();
-  for (const [key, session] of sessions) if (session.expires <= now) sessions.delete(key);
-  const token = crypto.randomBytes(32).toString('base64url');
-  sessions.set(token, { userId, expires: now + TTL });
-  return token;
+  const payload = {
+    userId: String(userId),
+    exp: Date.now() + TTL,
+    nonce: crypto.randomBytes(8).toString('base64url'),
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = signPayload(encodedPayload);
+  return `${encodedPayload}.${signature}`;
+}
+
+function verifyToken(token) {
+  if (!token || typeof token !== 'string' || revokedTokens.has(token)) {
+    return null;
+  }
+
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+
+  const [encodedPayload, signature] = parts;
+  const expectedSignature = signPayload(encodedPayload);
+
+  const sigBuf = Buffer.from(signature);
+  const expectedBuf = Buffer.from(expectedSignature);
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
+    return null;
+  }
+
+  try {
+    const payload = JSON.parse(
+      Buffer.from(encodedPayload, 'base64url').toString('utf8')
+    );
+    if (!payload?.userId || typeof payload.exp !== 'number' || payload.exp <= Date.now()) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
 }
 
 function bearerToken(req) {
@@ -20,23 +69,32 @@ function bearerToken(req) {
 /** Any signed-in user; sets req.userId. Used where ownership is checked per record (ratings). */
 function requireSession(req, res, next) {
   const token = bearerToken(req);
-  const session = token && sessions.get(token);
-  if (!session || session.expires <= Date.now()) {
-    if (token) sessions.delete(token);
+  const session = verifyToken(token);
+  if (!session) {
     return res.status(401).json({ error: 'Sesi berakhir. Silakan login kembali.' });
   }
   req.userId = session.userId;
   next();
 }
 
-/** Signed-in user who must also own the :userId in the path (bookmarks, trips, preferences). */
+/** Signed-in user who must also own the :userId in the path (bookmarks, trips, preferences, visits). */
 function requireUserSession(req, res, next) {
   requireSession(req, res, () => {
-    if (req.userId !== req.params.userId) return res.status(403).json({ error: 'Akses ditolak.' });
+    if (req.userId !== req.params.userId) {
+      return res.status(403).json({ error: 'Akses ditolak.' });
+    }
     next();
   });
 }
 
-function revokeSession(token) { if (token) sessions.delete(token); }
+function revokeSession(token) {
+  if (token) revokedTokens.add(token);
+}
 
-module.exports = { createSession, requireSession, requireUserSession, revokeSession, bearerToken };
+module.exports = {
+  createSession,
+  requireSession,
+  requireUserSession,
+  revokeSession,
+  bearerToken,
+};

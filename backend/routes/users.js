@@ -8,7 +8,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 router.get('/', async (req, res, next) => {
   try {
     const { rows } = await req.db.query(`
-      SELECT id, email, name, created_at, updated_at
+      SELECT id, email, name, avatar_url, created_at, updated_at
       FROM public.users
       ORDER BY created_at DESC
     `);
@@ -23,7 +23,7 @@ router.get('/:id', async (req, res, next) => {
 
   try {
     const { rows } = await req.db.query(`
-      SELECT id, email, name, created_at, updated_at
+      SELECT id, email, name, avatar_url, created_at, updated_at
       FROM public.users
       WHERE id = $1
     `, [req.params.id]);
@@ -50,7 +50,7 @@ async function createUser(db, body) {
     const { rows } = await db.query(`
       INSERT INTO public.users (id, email, name, password_hash)
       VALUES ($1, $2, $3, $4)
-      RETURNING id, email, name, created_at, updated_at
+      RETURNING id, email, name, avatar_url, created_at, updated_at
     `, [crypto.randomUUID(), validation.email, validation.name, passwordHash]);
     return { user: rows[0] };
   } catch (error) {
@@ -74,6 +74,10 @@ router.patch('/:id', async (req, res, next) => {
     fields.push(`name = $${values.length + 1}`);
     values.push(validation.name);
   }
+  if (validation.avatarUrl !== undefined) {
+    fields.push(`avatar_url = $${values.length + 1}`);
+    values.push(validation.avatarUrl);
+  }
   if (validation.password !== undefined) {
     fields.push(`password_hash = $${values.length + 1}`);
     values.push(await bcrypt.hash(validation.password, 12));
@@ -86,7 +90,7 @@ router.patch('/:id', async (req, res, next) => {
       UPDATE public.users
       SET ${fields.join(', ')}
       WHERE id = $${values.length}
-      RETURNING id, email, name, created_at, updated_at
+      RETURNING id, email, name, avatar_url, created_at, updated_at
     `, values);
     if (!rows.length) return res.status(404).json({ error: 'User tidak ditemukan.' });
     res.json(rows[0]);
@@ -125,6 +129,10 @@ function validateUpdateInput(body) {
     if (!emailPattern.test(result.email)) return { error: 'Email tidak valid.' };
   }
   if (Object.prototype.hasOwnProperty.call(body, 'name')) result.name = normalizeName(body.name);
+  if (Object.prototype.hasOwnProperty.call(body, 'avatarUrl') || Object.prototype.hasOwnProperty.call(body, 'avatar_url')) {
+    const rawAvatar = body.avatarUrl !== undefined ? body.avatarUrl : body.avatar_url;
+    result.avatarUrl = typeof rawAvatar === 'string' && rawAvatar.trim() ? rawAvatar.trim() : null;
+  }
   if (Object.prototype.hasOwnProperty.call(body, 'password')) {
     if (typeof body.password !== 'string' || body.password.length < 8) return { error: 'Password minimal 8 karakter.' };
     result.password = body.password;
