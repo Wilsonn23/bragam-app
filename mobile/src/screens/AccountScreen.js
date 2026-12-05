@@ -26,9 +26,14 @@ import {
   changeUserPassword,
 } from '../services/userDataService';
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-const COLLAPSED_HEIGHT = 220;
-const MAX_SHEET_HEIGHT = Math.min(SCREEN_HEIGHT * 0.4, 300);
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const NAVBAR_OVERLAP = 45; // Cukup untuk menembus sudut lengkung atas navbar
+const VISIBLE_COLLAPSED = 185;
+const VISIBLE_EXPANDED = Math.min(SCREEN_HEIGHT * 0.34, 245);
+
+const COLLAPSED_HEIGHT = VISIBLE_COLLAPSED + NAVBAR_OVERLAP + 45;
+const MAX_SHEET_HEIGHT = VISIBLE_EXPANDED + NAVBAR_OVERLAP + 40;
+const HOUSE_HEIGHT = Math.round(SCREEN_WIDTH * (2208 / 2149));
 
 export default function AccountScreen({
   user,
@@ -278,6 +283,22 @@ export default function AccountScreen({
 
   return (
     <View style={styles.root}>
+      {/* Dekorasi Awan Kiri Atas */}
+      <Image
+        source={require('../../assets/splash/cloud_1.png')}
+        style={[styles.cloudLeftDecor, { top: topInset + 22 }]}
+        resizeMode="contain"
+        pointerEvents="none"
+      />
+
+      {/* Dekorasi Awan Kanan Atas (lebih rendah dari cloud_1) */}
+      <Image
+        source={require('../../assets/splash/cloud_2.png')}
+        style={[styles.cloudRightDecor, { top: topInset + 102 }]}
+        resizeMode="contain"
+        pointerEvents="none"
+      />
+
       {/* Upper Purple Profile Section */}
       <View style={[styles.headerSection, { paddingTop: topInset }]}>
         <View style={styles.topRow}>
@@ -378,6 +399,16 @@ export default function AccountScreen({
           />
         </TouchableOpacity>
       </View>
+
+      {/* Dekorasi Siluet Rumah di Belakang Slider (hanya bagian atap yang terlihat) */}
+      <Image
+        source={require('../../assets/splash/house_vector.png')}
+        style={[
+          styles.houseDecor,
+        ]}
+        resizeMode="contain"
+        pointerEvents="none"
+      />
 
       {/* Bottom Sheet Settings Menu */}
       <Animated.View style={[styles.bottomSheet, { height: sheetHeight }]}>
@@ -780,12 +811,35 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: COLORS.primaryPurple,
+    position: 'relative',
+  },
+  cloudLeftDecor: {
+    position: 'absolute',
+    left: -38,
+    width: 175,
+    height: 112,
+    zIndex: 0,
+  },
+  cloudRightDecor: {
+    position: 'absolute',
+    right: -38,
+    width: 180,
+    height: 115,
+    zIndex: 0,
+  },
+  houseDecor: {
+    position: 'absolute',
+    left: 0,
+    bottom: MAX_SHEET_HEIGHT - (HOUSE_HEIGHT - 250),
+    width: SCREEN_WIDTH,
+    height: HOUSE_HEIGHT,
+    zIndex: 0,
   },
   headerSection: {
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingBottom: 24,
-    backgroundColor: COLORS.primaryPurple,
+    zIndex: 2,
   },
   topRow: {
     width: '100%',
@@ -897,12 +951,17 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    bottom: -NAVBAR_OVERLAP,
     backgroundColor: COLORS.softLilacBg,
     borderTopLeftRadius: RADIUS.sheet,
     borderTopRightRadius: RADIUS.sheet,
+    borderWidth: 2,
+    borderBottomWidth: 0,
+    borderColor: COLORS.primaryPurple,
     paddingTop: 10,
+    paddingBottom: NAVBAR_OVERLAP,
     overflow: 'hidden',
+    zIndex: 0,
   },
   dragHandleHitArea: {
     alignItems: 'center',
