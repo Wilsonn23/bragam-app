@@ -417,7 +417,8 @@ export default function UserReviewsScreen({
         onRequestClose={() => !isSavingEdit && setEditingItem(null)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          // Android too: a modal is not resized for the keyboard, which otherwise hides Simpan.
+          behavior="padding"
           style={styles.modalBackdrop}
         >
           <TouchableOpacity

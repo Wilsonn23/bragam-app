@@ -39,7 +39,8 @@ export default function RatingComposerSheet({ visible, poiName, initialRating = 
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close} statusBarTranslucent>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {/* Android too: a modal is not resized for the keyboard, which otherwise hides the submit button. */}
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Tutup" />
         <View style={styles.sheet}>
           <View style={styles.handle} />
