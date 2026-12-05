@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -24,9 +25,11 @@ export default function LoginScreen({ onLogin }) {
 
   const handleSubmit = async () => {
     if (!email.trim() || !password || (isRegisterMode && !name.trim())) {
-      setErrorMessage(isRegisterMode
-        ? 'Nama, email, dan password wajib diisi.'
-        : 'Email dan password wajib diisi.');
+      setErrorMessage(
+        isRegisterMode
+          ? 'Nama, email, dan password wajib diisi.'
+          : 'Email dan password wajib diisi.'
+      );
       return;
     }
     if (isRegisterMode && password !== confirmPassword) {
@@ -54,9 +57,15 @@ export default function LoginScreen({ onLogin }) {
         style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.brandBadge}>
+        <View style={styles.brandRow}>
+          <Image
+            source={require('../../assets/splash/bragam_logo.png')}
+            style={styles.brandLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.brandText}>BRAGAm</Text>
         </View>
+
         <Text style={styles.title}>
           {isRegisterMode ? 'Buat akun BRAGAm' : 'Selamat datang kembali'}
         </Text>
@@ -174,18 +183,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 24,
   },
-  brandBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: COLORS.darkPurple,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     marginBottom: 22,
   },
+  brandLogo: {
+    width: 54,
+    height: 54,
+  },
   brandText: {
-    color: COLORS.white,
-    fontSize: 18,
+    color: COLORS.primaryPurple,
+    fontSize: 30,
     fontWeight: '800',
+    letterSpacing: 0.4,
   },
   title: {
     color: COLORS.textPrimary,
