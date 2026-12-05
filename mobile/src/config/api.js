@@ -1,23 +1,12 @@
-import Constants from 'expo-constants';
-
-const BACKEND_PORT = '5000';
+const DEFAULT_PRODUCTION_API_URL = 'https://bragam-app.vercel.app';
 
 const getApiUrl = () => {
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL.replace(/\/+$/, '');
+  const configuredUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (configuredUrl) {
+    return configuredUrl.replace(/\/+$/, '');
   }
 
-  const debuggerHost =
-    Constants.expoConfig?.hostUri ||
-    Constants.manifest2?.extra?.expoGo?.debuggerHost ||
-    Constants.manifest?.debuggerHost;
-  const hostIp = debuggerHost?.split(':')[0];
-
-  if (hostIp) {
-    return `http://${hostIp}:${BACKEND_PORT}`;
-  }
-
-  return 'http://localhost:5000';
+  return DEFAULT_PRODUCTION_API_URL;
 };
 
 export const API_URL = getApiUrl();
