@@ -1,30 +1,75 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import * as Location from 'expo-location';
-import { startForegroundTracking } from '../location/tracking';
 
 export function useAppActive() {
   const [active, setActive] = useState(AppState.currentState === 'active');
+
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', state => setActive(state === 'active'));
-    return () => subscription.remove();
+    const sub = AppState.addEventListener('change', (nextState) => {
+      setActive(nextState === 'active');
+    });
+    return () => sub.remove();
   }, []);
+
   return active;
 }
 
-// One foreground watcher shared by the GPS display and geofence controller.
-export function useForegroundLocation(enabled) {
-  const [result, setResult] = useState(null);
-  const [retry, setRetry] = useState(0);
-  const session = useMemo(() => ({ enabled, retry }), [enabled, retry]);
+export function useForegroundLocation(isActive) {
+  const [sample, setSample] = useState(null);
+
   useEffect(() => {
-    if (!enabled) return;
-    const tracking = startForegroundTracking(Location,
-      sample => setResult({ session, sample, error: null }),
-      error => setResult({ session, sample: null, error }));
-    return () => tracking.stop();
-  }, [enabled, session]);
-  const current = result?.session === session ? result : null;
-  return { sample: enabled ? current?.sample : null, error: enabled ? current?.error : null,
-    loading: enabled && !current, retry: () => setRetry(n => n + 1) };
+    if (!isActive) return;
+
+    let isMounted = true;
+    let subscription = null;
+
+    (async () => {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== 'granted' || !isMounted) return;
+
+        const lastKnown = await Location.getLastKnownPositionAsync();
+        if (lastKnown?.coords && isMounted) {
+          setSample({
+            latitude: lastKnown.coords.latitude,
+            longitude: lastKnown.coords.longitude,
+          });
+        }
+
+        subscription = await Location.watchPositionAsync(
+          {
+            accuracy: Location.Accuracy.Balanced,
+            timeInterval: 8000,
+            distanceInterval: 10,
+          },
+          (loc) => {
+            if (!isMounted || !loc?.coords) return;
+            setSample((prev) => {
+              if (
+                prev &&
+                Math.abs(prev.latitude - loc.coords.latitude) < 0.00008 &&
+                Math.abs(prev.longitude - loc.coords.longitude) < 0.00008
+              ) {
+                return prev;
+              }
+              return {
+                latitude: loc.coords.latitude,
+                longitude: loc.coords.longitude,
+              };
+            });
+          }
+        );
+      } catch (_) {}
+    })();
+
+    return () => {
+      isMounted = false;
+      if (subscription) {
+        subscription.remove();
+      }
+    };
+  }, [isActive]);
+
+  return { sample };
 }

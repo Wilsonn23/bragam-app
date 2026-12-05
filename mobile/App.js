@@ -118,10 +118,6 @@ function MainApp() {
   // State khusus Geofence Trigger Notification
   const [geofencePoi, setGeofencePoi] = useState(null);
 
-  // Hitung penyusutan tinggi window saat keyboard muncul
-  const [fullHeight, setFullHeight] = useState(0);
-  const [currentHeight, setCurrentHeight] = useState(0);
-
   // Muat data Bookmark, Trip & Histori Kunjungan user dari Supabase saat login / dataset POI siap
   useEffect(() => {
     let isMounted = true;
@@ -308,17 +304,6 @@ function MainApp() {
     }
   };
 
-  const handleContainerLayout = (event) => {
-    const { height } = event.nativeEvent.layout;
-    if (height > 0) {
-      setCurrentHeight(height);
-      setFullHeight((prev) => (height > prev ? height : prev));
-    }
-  };
-
-  const windowShrink =
-    fullHeight > 0 && currentHeight > 0 ? Math.max(0, fullHeight - currentHeight) : 0;
-
   const handleOpenDetail = (poi) => {
     const byId = displayPois.find((item) => item.id === poi?.id);
     const byName = displayPois.filter(
@@ -365,7 +350,6 @@ function MainApp() {
     try {
       setPreferences(await saveUserPreferences(currentUser.id, next));
     } catch (err) {
-      // Still apply for this session so the user sees the effect; warn that it is not synced.
       setPreferences(next);
       Alert.alert(
         'Preferensi diterapkan sementara',
@@ -375,14 +359,11 @@ function MainApp() {
     setSubScreen(preferencesReturn);
   };
 
-  // loginUser/registerUser already stored the token in the session module;
-  // screens only receive the plain profile.
   const handleLogin = (user) => {
     const { token: _token, ...profile } = user || {};
     setCurrentUser(profile);
   };
 
-  // Revokes the session on the server, clears the local token, and resets per-user state.
   const handleLogout = () => {
     logoutUser();
     setPreferences(DEFAULT_PREFERENCES);
@@ -390,7 +371,6 @@ function MainApp() {
     setCurrentUser(null);
   };
 
-  // Tombol "Pakai" pada card Trip -> Mulai navigasi berantai (GPS -> POI 1 -> POI 2 -> ...)
   const handleUseTrip = (trip) => {
     if (!trip?.stops || trip.stops.length === 0) {
       Alert.alert('Rencana Kosong', 'Rencana perjalanan ini belum memiliki destinasi.');
@@ -403,19 +383,16 @@ function MainApp() {
     setSubScreen('Navigation');
   };
 
-  // Tombol "Edit" pada card Trip -> Buka Setting Trip dengan data trip terpilih
   const handleEditTrip = (trip) => {
     setEditingTrip(trip);
     setSubScreen('TripSetting');
   };
 
-  // Tombol "Buat Rencana" -> Buka Setting Trip dari nol
   const handleCreateTrip = () => {
     setEditingTrip(null);
     setSubScreen('TripSetting');
   };
 
-  // Simpan hasil Buat Rencana Baru atau Edit Trip ke Supabase
   const handleSaveTripPlan = async (savedPlan) => {
     if (!currentUser?.id) return;
     try {
@@ -437,7 +414,6 @@ function MainApp() {
     }
   };
 
-  // Simpan rute multi-POI dari NavigationScreen sebagai Trip baru ke Supabase
   const handleSaveNavigationAsTrip = async (newPlan) => {
     if (!currentUser?.id) return false;
     try {
@@ -453,7 +429,6 @@ function MainApp() {
     }
   };
 
-  // Hapus Trip Plan setelah konfirmasi "Ya"
   const handleDeleteTripPlan = async (planId) => {
     if (!currentUser?.id) return;
     try {
@@ -474,14 +449,14 @@ function MainApp() {
     setActiveTab(tab);
   };
 
-  const userLiveCoord =
-    Number.isFinite(Number(gps?.sample?.latitude)) &&
-    Number.isFinite(Number(gps?.sample?.longitude))
-      ? {
-          latitude: Number(gps.sample.latitude),
-          longitude: Number(gps.sample.longitude),
-        }
-      : null;
+  const sampleLat = Number(gps?.sample?.latitude);
+  const sampleLng = Number(gps?.sample?.longitude);
+  const userLiveCoord = useMemo(() => {
+    if (Number.isFinite(sampleLat) && Number.isFinite(sampleLng)) {
+      return { latitude: sampleLat, longitude: sampleLng };
+    }
+    return null;
+  }, [sampleLat, sampleLng]);
 
   const renderContent = () => {
     if (subScreen === 'PoiDetail') {
@@ -586,7 +561,7 @@ function MainApp() {
         />
       );
     }
-    
+
     if (subScreen === 'VisitHistory') {
       return (
         <VisitHistoryScreen
@@ -598,6 +573,7 @@ function MainApp() {
         />
       );
     }
+
     if (subScreen === 'UserReviews') {
       return (
         <UserReviewsScreen
@@ -640,7 +616,7 @@ function MainApp() {
       case 'Explore':
         return (
           <ExploreScreen
-            windowShrink={windowShrink}
+            windowShrink={0}
             pois={displayPois}
             bookmarkedPois={bookmarkedPois}
             onOpenDetail={handleOpenDetail}
@@ -728,24 +704,21 @@ function MainApp() {
   }
 
   return (
-    <View onLayout={handleContainerLayout} style={styles.container}>
+    <View style={styles.container}>
       <StatusBar
         translucent
         backgroundColor="transparent"
         barStyle={isLightStatusBar ? 'light-content' : 'dark-content'}
       />
 
-      {/* Konten halaman otomatis mengisi ruang tepat di atas BottomNavBar */}
       <View style={styles.screenWrapper}>
         {renderContent()}
       </View>
 
-      {/* Navbar berada dalam aliran flex normal (tidak menimpa konten layar) */}
       {showBottomNav && (
         <BottomNavBar activeTab={activeTab} onSelectTab={handleSelectTab} />
       )}
 
-      {/* Pop-up Pilih Trip / Membuat Trip Baru saat Add to Itinerary ditekan */}
       <AddToTripModal
         visible={Boolean(poiToAddTrip)}
         poi={poiToAddTrip}
@@ -757,7 +730,6 @@ function MainApp() {
         onCreateNewTrip={handleConfirmCreateNewTripWithPoi}
       />
 
-      {/* Geofence Notification Pop-up */}
       <PoiTriggerModal
         visible={Boolean(visiblePoi)}
         poi={visiblePoi}
