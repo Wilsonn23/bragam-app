@@ -14,6 +14,9 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, RADIUS } from '../components/theme';
 import { WireframeImageBox } from '../components/PoiCardComponents';
 import { getRatingStars } from '../poi/presentation';
+import { formatPoiDistance } from '../poi/notification';
+import { distanceMeters } from '../location/distance';
+import { useAppActive, useForegroundLocation } from '../hooks/useForegroundLocation';
 
 const BULAN_ID = [
   'Jan',
@@ -90,11 +93,16 @@ function getCardImages(poi) {
 
 export default function VisitHistoryScreen({
   visitedPois = [],
+  pois = [],
   onBack,
   onOpenDetail,
   onOpenDirections,
   onAddToItinerary,
 }) {
+  // Distance is from where the user is now, not where they stood when marking the visit.
+  const appActive = useAppActive();
+  const { sample } = useForegroundLocation(appActive);
+
   const handlePressAddItinerary = (poi) => {
     if (onAddToItinerary) {
       onAddToItinerary(poi);
@@ -173,9 +181,10 @@ export default function VisitHistoryScreen({
             };
 
             const imageUrls = getCardImages(normalizedPoi);
-            const distanceLabel = Number.isFinite(Number(item.distanceMeters))
-              ? `${Math.round(Number(item.distanceMeters))} m`
-              : item.distance || `${item.triggerRadiusMeters || 25} m`;
+            // Coordinates from the live POI list; a just-marked visit may not carry them itself.
+            const place = pois.find((poi) => String(poi.id) === poiId) || item;
+            const distanceLabel =
+              formatPoiDistance(distanceMeters(sample, place)) || 'Jarak belum tersedia';
 
             const ratingValue = Number(item.rating);
             const hasRating = Number.isFinite(ratingValue) && ratingValue > 0;

@@ -4,13 +4,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADIUS } from '../components/theme';
 import { ContextBanner, RecommendationListItem } from '../components/RecommendationParts';
-import { preferenceSummary } from '../recommendation/preferences';
 
 export default function RecommendationScreen({
-  recommendations, preferences, weatherStatus, onRefreshWeather, onBack, onOpenDetail, onOpenPreferences,
+  recommendations, weatherStatus, onRefreshWeather, onBack, onOpenDetail, onOpenPreferences,
 }) {
   const { items, context } = recommendations;
-  const summary = preferenceSummary(preferences);
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -26,20 +24,6 @@ export default function RecommendationScreen({
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ContextBanner context={context} weatherStatus={weatherStatus} onRefreshWeather={onRefreshWeather} />
-
-        <TouchableOpacity activeOpacity={0.85} onPress={onOpenPreferences} style={styles.prefCard} accessibilityRole="button">
-          <View style={styles.prefHeader}>
-            <Text style={styles.prefTitle}>Preferensimu</Text>
-            <Text style={styles.prefLink}>Ubah</Text>
-          </View>
-          {summary.length ? (
-            <View style={styles.prefChips}>
-              {summary.map(text => <View key={text} style={styles.prefChip}><Text style={styles.prefChipText}>{text}</Text></View>)}
-            </View>
-          ) : (
-            <Text style={styles.prefEmpty}>Semua kategori · atur minat, waktu, suasana dan budget agar lebih personal.</Text>
-          )}
-        </TouchableOpacity>
 
         <View style={styles.listHeader}>
           <Text style={styles.listTitle}>{items.length} destinasi diurutkan untukmu</Text>
@@ -75,16 +59,6 @@ const styles = StyleSheet.create({
   iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, textAlign: 'center', fontSize: 17, fontWeight: '700', color: COLORS.textPrimary },
   content: { paddingHorizontal: 20, paddingBottom: 28 },
-  prefCard: {
-    marginTop: 12, backgroundColor: COLORS.lavenderTint, borderRadius: RADIUS.lg, padding: 14,
-  },
-  prefHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  prefTitle: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary },
-  prefLink: { fontSize: 13, fontWeight: '700', color: COLORS.primaryPurple },
-  prefChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  prefChip: { backgroundColor: COLORS.white, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 5 },
-  prefChipText: { fontSize: 11, fontWeight: '600', color: COLORS.darkPurple },
-  prefEmpty: { fontSize: 12, color: COLORS.textSecondary, marginTop: 6, lineHeight: 17 },
   listHeader: { marginTop: 18, marginBottom: 10 },
   listTitle: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary },
   listSub: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },

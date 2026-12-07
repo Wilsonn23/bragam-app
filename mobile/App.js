@@ -562,7 +562,6 @@ function MainApp() {
       return (
         <RecommendationScreen
           recommendations={recommendations}
-          preferences={preferences}
           weatherStatus={recommendationContext.weatherStatus}
           onRefreshWeather={recommendationContext.refreshWeather}
           onBack={handleBack}
@@ -599,6 +598,7 @@ function MainApp() {
       return (
         <VisitHistoryScreen
           visitedPois={visitedPois}
+          pois={displayPois}
           onBack={handleBack}
           onOpenDetail={handleOpenDetail}
           onOpenDirections={handleOpenDirections}
