@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Modal,
+  ScrollView,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
@@ -13,6 +14,7 @@ import PoiImageGallery from './PoiImageGallery';
 export default function PoiTriggerModal({
   visible,
   poi,
+  isSaved = false,
   onClose,
   onCheckNow,
   onDirections,
@@ -32,9 +34,14 @@ export default function PoiTriggerModal({
         <View style={styles.card}>
           <Text style={styles.heading}>Ada lokasi menarik di dekatmu!</Text>
 
-          <View style={styles.galleryRow}>
+          {/* Three fixed-size photos are wider than the card on narrow phones: scroll, never overflow. */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.galleryRow}
+          >
             <PoiImageGallery poi={poi} compact />
-          </View>
+          </ScrollView>
 
           {/* POI Info */}
           <View style={styles.infoRow}>
@@ -81,13 +88,17 @@ export default function PoiTriggerModal({
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => onSave?.(poi)}
-              style={styles.outlinePillBtn}
+              style={[styles.outlinePillBtn, isSaved && styles.savedPillBtn]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSaved }}
             >
-              <Text style={styles.outlinePillText}>Save</Text>
+              <Text style={[styles.outlinePillText, isSaved && styles.savedPillText]}>
+                {isSaved ? 'Saved' : 'Save'}
+              </Text>
               <Ionicons
-                name="bookmark"
+                name={isSaved ? 'bookmark' : 'bookmark-outline'}
                 size={14}
-                color={COLORS.darkPurple}
+                color={isSaved ? COLORS.white : COLORS.darkPurple}
                 style={{ marginLeft: 4 }}
               />
             </TouchableOpacity>
@@ -163,12 +174,8 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   galleryRow: {
-    flexDirection: 'row',
-    gap: 8,
+    flexGrow: 0,
     marginBottom: 12,
-  },
-  galleryBox: {
-    flex: 1,
   },
   infoRow: {
     flexDirection: 'row',
@@ -230,6 +237,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: COLORS.textPrimary,
+  },
+  savedPillBtn: {
+    backgroundColor: COLORS.darkPurple,
+    borderColor: COLORS.darkPurple,
+  },
+  savedPillText: {
+    color: COLORS.white,
   },
   ctaRow: {
     flexDirection: 'row',
