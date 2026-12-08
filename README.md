@@ -1,6 +1,10 @@
 # Tugas II4011 Transformasi Digital
 
 ## BRAGAm
+<p align="center">
+  <img width="256" height="256" alt="image" src="https://github.com/user-attachments/assets/67c48fa1-9d9a-40ad-9834-2c955499b420" />
+</p>
+
 Aplikasi *mobile* ini dikembangkan dalam rangka memenuhi Tugas II4011 Transformasi Digital.
 
 **Kelompok 1**
@@ -108,12 +112,60 @@ Aplikasi Mobile BRAGAm dapat digunakan pada *device* dengan OS Android dan memer
 6. Aplikasi BRAGAm siap digunakan untuk jalan-jalan di Jl. Braga!
 
 ### F. *Screenshot* Aplikasi
+
 #### *Splash Screen*
+<p align="center">
+  <img width="260" alt="Splash Screen" src="https://github.com/user-attachments/assets/63a8de24-0387-433d-9822-5ff90e6570a9" />
+</p>
+
 #### *Login/Register*
+<p align="center">
+  <img width="260" alt="Login Screen" src="https://github.com/user-attachments/assets/9ec03f5c-685d-4fa5-8396-3307e07ebeea" />
+  <img width="260" alt="Register Screen" src="https://github.com/user-attachments/assets/ba6bc847-641a-4bb4-916f-a72b8e58cb4d" />
+</p>
+
 #### *Homescreen*
+<p align="center">
+  <img width="260" alt="Homescreen 1" src="https://github.com/user-attachments/assets/69935b5e-cb54-430d-8a20-34848695147d" />
+  <img width="260" alt="Homescreen 2" src="https://github.com/user-attachments/assets/34eb93c8-11d9-40cf-a8e6-7ec3536ec954" />
+</p>
+
 #### *Explore Page*
+<p align="center">
+  <img width="260" alt="Explore Page" src="https://github.com/user-attachments/assets/a3f94f79-23f0-4cda-b8d6-7a48eabdac43" />
+</p>
+
 #### *Search* POI
+<p align="center">
+  <img width="260" alt="Search POI" src="https://github.com/user-attachments/assets/67baee6f-c4a9-4d14-b7bc-1c8c186b9823" />
+</p>
+
 #### POI *Detail Information*
+<p align="center">
+  <img width="260" alt="POI Detail 1" src="https://github.com/user-attachments/assets/5ae00709-5531-48d3-b7d8-5ad0105112c5" />
+  <img width="260" alt="POI Detail 2" src="https://github.com/user-attachments/assets/11867276-43f0-4011-a751-88466edb87af" />
+</p>
+<p align="center">
+  <img width="260" alt="POI Detail 3" src="https://github.com/user-attachments/assets/6f9c7b17-bf15-43ab-a94a-7dc93d72974a" />
+  <img width="260" alt="POI Detail 4" src="https://github.com/user-attachments/assets/cfc823dc-fbe3-4e59-b59a-8a0bf87529a5" />
+</p>
+
 #### *Trip Planner/Itinerary Builder Page*
+<p align="center">
+  <img width="260" alt="Trip Planner 1" src="https://github.com/user-attachments/assets/36815639-4fe5-439c-96f3-c48a1469f9bf" />
+  <img width="260" alt="Trip Planner 2" src="https://github.com/user-attachments/assets/b742f66f-33e9-4667-9e98-3235c85916df" />
+</p>
+<p align="center">
+  <img width="260" alt="Trip Planner 3" src="https://github.com/user-attachments/assets/a168a795-3874-40cf-9012-7cf12912b43a" />
+  <img width="260" alt="Trip Planner 4" src="https://github.com/user-attachments/assets/bf2b1f51-f70d-45bb-a2d6-6ee6df05dc41" />
+</p>
+
 #### *Trip Route Navigation*
+<p align="center">
+  <img width="260" alt="Trip Route Navigation" src="https://github.com/user-attachments/assets/b4e6426a-d7e0-40e7-83d3-6d99daaa4802" />
+</p>
+
 #### *Account Setting/Profile*
+<p align="center">
+  <img width="260" alt="Account Setting and Profile" src="https://github.com/user-attachments/assets/81f90636-8d17-4e04-b0af-44a8af918144" />
+</p>
