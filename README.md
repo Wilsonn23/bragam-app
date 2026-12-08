@@ -7,7 +7,7 @@
 
 Aplikasi *mobile* ini dikembangkan dalam rangka memenuhi Tugas II4011 Transformasi Digital.
 
-**Kelompok 1**
+**Kelompok 12**
 
 Anggota:
 1. Wilson / 18223012
@@ -133,6 +133,7 @@ Aplikasi Mobile BRAGAm dapat digunakan pada *device* dengan OS Android dan memer
 #### *Explore Page*
 <p align="center">
   <img width="260" alt="Explore Page" src="https://github.com/user-attachments/assets/a3f94f79-23f0-4cda-b8d6-7a48eabdac43" />
+  <img width="260" alt="Single POI Route Navigation" src="https://github.com/user-attachments/assets/f01d2ebd-2434-4b41-a9be-43e12e8e7d9f" />
 </p>
 
 #### *Search* POI
@@ -163,6 +164,16 @@ Aplikasi Mobile BRAGAm dapat digunakan pada *device* dengan OS Android dan memer
 #### *Trip Route Navigation*
 <p align="center">
   <img width="260" alt="Trip Route Navigation" src="https://github.com/user-attachments/assets/b4e6426a-d7e0-40e7-83d3-6d99daaa4802" />
+</p>
+
+#### Histori Kunjungan
+<p align="center">
+  <img width="260" alt="POI History" src="https://github.com/user-attachments/assets/ea80af16-ae8f-4d2c-ae40-1695f431adcf" />
+</p>
+
+#### Lihat Ulasan
+<p align="center">
+  <img width="260" alt="Review History" src="https://github.com/user-attachments/assets/52ea32c6-5108-45a1-80f6-e8276a1bd478" />
 </p>
 
 #### *Account Setting/Profile*
